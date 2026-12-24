@@ -52,6 +52,10 @@ breaks within a minute. The command waits until the site reports the new deploy
 number and still does 90 seconds later. When it fails, its message says what
 happened and how to read the reason on the server.
 
+Nothing else should write to that branch. A broken file or an old one that is put
+back by hand is passed over, because the deploy with the highest number counts. A
+valid file with a new number is a deploy like any other.
+
 ```sh
 pnpm run deploy            # the checked-out commit; the pipeline does this
 pnpm run deploy <commit>   # goes back to a commit, and holds the next merges
