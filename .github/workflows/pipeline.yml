@@ -1,5 +1,5 @@
-# Calls the project's own scripts and decides nothing itself: what is checked
-# and what is uploaded is in scripts/. Actions are pinned by commit, with the
+# Calls the project's own scripts and decides nothing itself: what is checked,
+# uploaded and deployed is in scripts/. Actions are pinned by commit, with the
 # version they had beside it.
 #
 # Nothing is cached: restoring pnpm's store or the browsers took as long as
@@ -57,3 +57,24 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
       - run: pnpm run push
+
+  # A job of its own, because every step of a job can get at its token. The one
+  # that can write to the repo stays away from the build and the upload this way,
+  # and a deploy that failed can be repeated alone.
+  deploy:
+    needs: main
+    runs-on: ubuntu-24.04
+    # The script gives up after 12 minutes, and has to be able to say why.
+    timeout-minutes: 20
+    permissions:
+      contents: write # for the deploy branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # On its own, so nothing is installed while the token is there.
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run deploy
+        env:
+          DEPLOY_TOKEN: ${{ github.token }}

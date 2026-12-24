@@ -1,7 +1,7 @@
 import type { Project } from './project.ts';
+import { imageName } from './registry.ts';
 import { CheckFailed, read } from './run.ts';
 
-const REGISTRY = 'ghcr.io';
 // The server is x86. An image for another chip would upload fine and then
 // fail to start there.
 const PLATFORM = 'linux/amd64';
@@ -35,8 +35,8 @@ export function uploadName(project: Project): string {
   }
   // GitHub links an image to the repo its label names at the first upload.
   // Without that link the pipeline of the repo may not upload the next one.
-  const owner = /^https:\/\/github\.com\/([^/]+)\/[^/]+$/.exec(source)?.[1];
-  if (owner === undefined) {
+  const name = imageName(source, project.name);
+  if (name === undefined) {
     throw new CheckFailed(
       `image ${project.image} names no repo. Give this clone a GitHub remote called origin, and run \`pnpm verify\` again.`,
     );
@@ -47,6 +47,5 @@ export function uploadName(project: Project): string {
     );
   }
 
-  // The registry accepts lowercase names only, and an owner may have capitals.
-  return `${REGISTRY}/${owner.toLowerCase()}/${project.name}`;
+  return name;
 }

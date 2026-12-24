@@ -4,6 +4,8 @@ import { CheckFailed, read } from './run.ts';
 
 export type Project = {
   name: string;
+  /** Where it is online, such as `hello.vyoh.gg`. */
+  address: string;
   nodeVersion: string;
   /** The checked-out commit, with `-dirty` when files differ from it. */
   commit: string;
@@ -19,7 +21,7 @@ export const builtNow = new Set<string>();
 export function readProject(): Project {
   const mistakes: ParseError[] = [];
   const file = parse(readFileSync('platform.jsonc', 'utf8'), mistakes) as
-    | { name?: unknown }
+    | { name?: unknown; address?: unknown }
     | undefined;
   if (mistakes.length > 0) {
     throw new CheckFailed('platform.jsonc cannot be read: it is not valid JSON with comments.');
@@ -28,6 +30,12 @@ export function readProject(): Project {
   const name = file?.name;
   if (typeof name !== 'string' || name === '') {
     throw new CheckFailed('platform.jsonc has no "name". Add one, such as "name": "hello".');
+  }
+  const address = file?.address;
+  if (typeof address !== 'string' || !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(address)) {
+    throw new CheckFailed(
+      'platform.jsonc needs an "address" without https:// or a path, such as "hello.vyoh.gg".',
+    );
   }
   // The server reports the name from package.json, the image takes it from here.
   if (manifest.name !== name) {
@@ -42,7 +50,7 @@ export function readProject(): Project {
     );
   }
   const commit = readCommit();
-  return { name, nodeVersion, commit, repo: readRepo(), image: `${name}:${commit}` };
+  return { name, address, nodeVersion, commit, repo: readRepo(), image: `${name}:${commit}` };
 }
 
 function readCommit(): string {
