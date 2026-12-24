@@ -15,6 +15,7 @@ You need pnpm and Docker. pnpm fetches the right Node itself: the version is in
 pnpm dev       # the page on http://localhost:5173, the API behind it
 pnpm verify    # the five checks a change has to pass
 pnpm format    # fixes formatting and what the linter can fix
+pnpm run push  # uploads the image of this commit; for the pipeline
 ```
 
 `pnpm verify` stops at the first check that fails. A name runs one check alone,
@@ -29,6 +30,17 @@ such as `pnpm verify api`. The checks are:
 
 The last one fetches both browsers the first time, about 170 MB.
 
+## The pipeline
+
+`main` only changes through a pull request whose `verify` is green. GitHub runs
+`pnpm verify` on every pull request. After a merge it runs it again on `main`
+and then `pnpm run push`, which uploads the tested image as
+`ghcr.io/sergeantjonas/hello:<commit>` and prints its digest.
+
+`push` refuses an image with uncommitted changes, one built in a clone without
+a GitHub remote, and one that is not for x86. So it stops on a Mac with an
+Apple chip.
+
 ## Where things are
 
 | Path             | What                                                                       |
@@ -38,7 +50,8 @@ The last one fetches both browsers the first time, about 170 MB.
 | `src/server/`    | the API. `platform/` is shared by all projects, the rest is this project's |
 | `src/web/`       | the page                                                                   |
 | `tests/`         | API tests (`*.test.ts`) and page tests (`*.spec.ts`)                       |
-| `scripts/`       | the checks                                                                 |
+| `scripts/`       | the checks and the upload                                                  |
+| `.github/`       | the pipeline, which only calls the scripts                                 |
 
 The server answers `/health` with its commit and deploy number, serves the built
 page, and keeps everything under `/api` for the project's own routes.
