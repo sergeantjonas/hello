@@ -20,7 +20,8 @@
     "start": "node src/server/main.ts",
     "format": "biome check --write",
     "verify": "node scripts/verify.ts",
-    "push": "node scripts/push.ts"
+    "push": "node scripts/push.ts",
+    "deploy": "node scripts/deploy.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
