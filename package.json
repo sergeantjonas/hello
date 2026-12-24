@@ -1,0 +1,50 @@
+{
+  "name": "hello",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@11.1.0",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.15.1",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "dev": "pnpm run \"/^dev:/\"",
+    "dev:server": "node --watch src/server/main.ts",
+    "dev:web": "vite",
+    "build": "vite build && node scripts/compress.ts dist/web",
+    "start": "node src/server/main.ts",
+    "format": "biome check --write",
+    "verify": "node scripts/verify.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-router": "1.172.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "class-variance-authority": "0.7.1",
+    "jsonc-parser": "3.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@fastify/static": "11.0.0",
+    "fastify": "5.12.10",
+    "fastify-plugin": "6.0.1",
+    "zod": "4.6.7"
+  }
+}
