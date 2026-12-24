@@ -56,16 +56,29 @@ export function standIn() {
       git(from, 'push', '--quiet', 'origin', 'main');
       return git(from, 'rev-parse', 'HEAD');
     },
+    /** Commits one file to the deploy branch, as someone could do by hand. */
+    commitByHand(file: string, content: string): void {
+      const blob = feed(content, at.github, 'hash-object', '-w', '--stdin');
+      const tree = feed(`100644 blob ${blob}\t${file}\n`, at.github, 'mktree');
+      const commit = git(at.github, 'commit-tree', tree, '-p', 'deploy', '-m', 'by hand');
+      git(at.github, 'update-ref', 'refs/heads/deploy', commit);
+    },
     /** What the server would read now. */
     live(): Deploy | undefined {
       if (git(at.github, 'branch', '--list', 'deploy') === '') return undefined;
       return JSON.parse(git(at.github, 'show', 'deploy:deploy.json'));
     },
+    liveText: () => git(at.github, 'show', 'deploy:deploy.json'),
   };
 }
 
 export const digestOf = (commit: string) => `sha256:${commit.padEnd(64, '0')}`;
 
 export function git(directory: string, ...args: string[]): string {
-  return execFileSync('git', args, { cwd: directory, encoding: 'utf8' }).trim();
+  return feed('', directory, ...args);
+}
+
+/** The same, for a command that reads its input. */
+function feed(input: string, directory: string, ...args: string[]): string {
+  return execFileSync('git', args, { cwd: directory, encoding: 'utf8', input }).trim();
 }

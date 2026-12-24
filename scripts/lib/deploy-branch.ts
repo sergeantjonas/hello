@@ -35,7 +35,14 @@ type Options = {
   token?: string | undefined;
 };
 
-type Git = (args: string[], input?: string) => { ok: boolean; out: string; errors: string };
+/** What the branch can hold: a newer version of this command may write another format. */
+type Found = Omit<Deploy, 'format'> & { format: number };
+
+type Git = (
+  args: string[],
+  input?: string,
+  encoding?: BufferEncoding,
+) => { ok: boolean; out: string; errors: string };
 
 /** Writes the next deploy to the `deploy` branch on GitHub, and returns it. */
 export async function writeDeploy(wanted: Wanted, options: Options): Promise<Deploy> {
@@ -43,7 +50,7 @@ export async function writeDeploy(wanted: Wanted, options: Options): Promise<Dep
   for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
     fetchBranches(git);
     const tip = hashOf(git, DEPLOY);
-    const last = tip === undefined ? undefined : parseDeploy(must(git, ['show', `${tip}:${FILE}`]));
+    const last = tip === undefined ? undefined : lastDeploy(git, tip);
     const { commit, hold } = choose(git, wanted, last);
     const digest = await options.findDigest(commit);
     if (digest === undefined) {
@@ -134,30 +141,69 @@ function commitDeploy(
   return must(git, ['commit-tree', tree, ...onTop, '-m', message]);
 }
 
-function parseDeploy(text: string): Deploy {
-  let file: Partial<Deploy> | null;
+/**
+ * The deploy that counts is the one with the highest number, and of two with the
+ * same number the first, because the server passes over a number it has had.
+ * Someone can also commit to the branch by hand, and what the server would refuse
+ * is passed over here too.
+ */
+function lastDeploy(git: Git, tip: string): Deploy | undefined {
+  const files = everyFile(git, tip).map(parseDeploy);
+  let last: Found | undefined;
+  for (const file of files) {
+    if (file && file.deployNumber >= (last?.deployNumber ?? 0)) last = file;
+  }
+  if (last !== undefined && !isKnown(last)) {
+    throw new CheckFailed(
+      `deploy ${last.deployNumber} on the deploy branch is in format ${last.format}, and this command knows format ${FORMAT}. Use the newest version of this command.`,
+    );
+  }
+  if (last !== files[0]) {
+    console.log(
+      `The newest commit on the deploy branch is passed over: it holds no usable deploy, or a number that was used before. Going on from deploy ${last?.deployNumber}.`,
+    );
+  }
+  return last;
+}
+
+/** The file as it was in every commit, the newest first, and empty where it was missing. */
+function everyFile(git: Git, tip: string): string[] {
+  const commits = must(git, ['rev-list', tip]).split('\n');
+  const names = commits.map((commit) => `${commit}:${FILE}\n`).join('');
+  // With one character per byte, the sizes that git gives fit the text.
+  const answer = must(git, ['cat-file', '--batch'], names, 'latin1');
+  let at = 0;
+  return commits.map(() => {
+    const start = answer.indexOf('\n', at) + 1;
+    const size = /^\w+ \w+ (\d+)$/.exec(answer.slice(at, start - 1))?.[1];
+    at = start + (size === undefined ? 0 : Number(size) + 1);
+    return size === undefined ? '' : answer.slice(start, at - 1);
+  });
+}
+
+/** Gives nothing for a file that the server would refuse. */
+function parseDeploy(text: string): Found | undefined {
+  let file: Partial<Record<keyof Deploy, unknown>> | null;
   try {
     file = JSON.parse(text);
   } catch {
-    throw new CheckFailed(`${FILE} on the deploy branch is not valid JSON. Correct it by hand.`);
+    return undefined;
   }
-  if (file?.format !== FORMAT) {
-    throw new CheckFailed(
-      `${FILE} on the deploy branch has format ${file?.format}, and this command knows format ${FORMAT}.`,
-    );
-  }
-  const { commit = '', deployNumber = 0, hold } = file;
-  const mistake =
-    (!/^[0-9a-f]{40}$/.test(commit) && 'commit') ||
-    (!(Number.isSafeInteger(deployNumber) && deployNumber > 0) && 'deployNumber') ||
-    (hold !== null && Number.isNaN(Date.parse(hold?.since ?? '')) && 'hold');
-  if (mistake) {
-    throw new CheckFailed(
-      `${FILE} on the deploy branch has a wrong "${mistake}". Correct it by hand.`,
-    );
-  }
-  return file as Deploy;
+  const { format, commit, digest, deployNumber, hold } = file ?? {};
+  if (!Number.isSafeInteger(deployNumber) || Number(deployNumber) < 1) return undefined;
+  // The rest of a newer format is unknown, but its number still counts.
+  const newer = Number.isSafeInteger(format) && Number(format) > FORMAT;
+  const usable =
+    format === FORMAT &&
+    typeof commit === 'string' &&
+    /^[0-9a-f]{40}$/.test(commit) &&
+    // As text, because the server puts it in the image's name.
+    /^sha256:[0-9a-f]{64}$/.test(String(digest)) &&
+    (hold === null || !Number.isNaN(Date.parse((hold as Deploy['hold'])?.since ?? '')));
+  return newer || usable ? (file as Found) : undefined;
 }
+
+const isKnown = (file: Found): file is Deploy => file.format === FORMAT;
 
 function fullHash(git: Git, given: string): string {
   const { out } = git([
@@ -183,18 +229,27 @@ function isAncestor(git: Git, older: string, newer: string): boolean {
   return git(['merge-base', '--is-ancestor', older, newer]).ok;
 }
 
-function must(git: Git, args: string[], input?: string): string {
-  const { ok, out, errors } = git(args, input);
+function must(git: Git, args: string[], input?: string, encoding?: BufferEncoding): string {
+  const { ok, out, errors } = git(args, input, encoding);
   if (!ok) throw new CheckFailed(`git ${args[0]} failed.\n${errors}`);
   return out;
 }
 
 function gitIn(directory: string, token: string | undefined): Git {
   const env = { ...process.env, ...(token ? asPipeline(token) : {}) };
-  return (args, input = '') => {
-    const result = spawnSync('git', args, { cwd: directory, env, input, encoding: 'utf8' });
+  return (args, input = '', encoding = 'utf8') => {
+    const result = spawnSync('git', args, {
+      cwd: directory,
+      env,
+      input,
+      encoding,
+      // Without this, git is cut off after 1 MB, and the history of deploys grows.
+      maxBuffer: Number.POSITIVE_INFINITY,
+    });
     if (result.error) throw new CheckFailed(`Could not start git: ${result.error.message}`);
-    return { ok: result.status === 0, out: result.stdout.trim(), errors: result.stderr.trim() };
+    // Sizes in bytes only fit an answer that is whole.
+    const out = encoding === 'latin1' ? result.stdout : result.stdout.trim();
+    return { ok: result.status === 0, out, errors: result.stderr.trim() };
   };
 }
 
