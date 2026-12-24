@@ -19,7 +19,8 @@
     "build": "vite build && node scripts/compress.ts dist/web",
     "start": "node src/server/main.ts",
     "format": "biome check --write",
-    "verify": "node scripts/verify.ts"
+    "verify": "node scripts/verify.ts",
+    "push": "node scripts/push.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
