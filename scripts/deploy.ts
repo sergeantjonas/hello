@@ -46,6 +46,7 @@ async function deploy(given: string | undefined): Promise<string> {
 
   const url = `https://${project.address}`;
   console.log(`Waiting for ${url}. The server looks for a new deploy every minute.`);
+  console.log('Stopping this command does not stop the deploy.');
   const live = await waitUntilLive({ name: project.name, url }, written);
   return live === deployNumber
     ? `Deploy ${deployNumber} is live at ${url}, with commit ${short(commit)}.`

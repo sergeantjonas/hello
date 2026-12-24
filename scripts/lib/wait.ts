@@ -8,6 +8,7 @@ const DEPLOYER = 'platform_deployer-deployer-1';
 // it watches for a minute, so the last look comes well after that.
 const TIMES = {
   betweenLooks: 2_000,
+  betweenSignsOfLife: 15_000,
   untilItAppears: 10 * 60_000,
   serverWatches: 60_000,
   untilTheLastLook: 90_000,
@@ -38,6 +39,7 @@ export async function waitUntilLive(site: Site, wanted: Version, times = TIMES):
   const started = performance.now();
   let appeared: number | undefined;
   let last: number | undefined;
+  let lastSign = started;
 
   for (;;) {
     const seen = await askVersion(site.url);
@@ -54,7 +56,10 @@ export async function waitUntilLive(site: Site, wanted: Version, times = TIMES):
       if (appeared === undefined) {
         appeared = now;
         console.log(`Deploy ${number} answers after ${seconds(now - started)}.`);
-        console.log(`Looking again until ${seconds(times.untilTheLastLook)} from now.`);
+        console.log(
+          `The server watches it for ${seconds(times.serverWatches)}. This keeps looking for at least ${seconds(times.untilTheLastLook)}.`,
+        );
+        lastSign = now;
       }
       if (shownFor >= times.untilTheLastLook) return number;
     } else if (seen !== undefined && seen.deployNumber > number) {
@@ -90,6 +95,12 @@ export async function waitUntilLive(site: Site, wanted: Version, times = TIMES):
       throw fail(
         `it went live and then stopped answering, and nothing took its place. The site cannot be reached from here.`,
       );
+    }
+    if (now - lastSign >= times.betweenSignsOfLife) {
+      const answer =
+        seen === undefined ? 'gives no good answer' : `runs deploy ${seen.deployNumber}`;
+      console.log(`  ${seconds(now - started)}: the site ${answer}`);
+      lastSign = now;
     }
     await sleep(times.betweenLooks);
   }
