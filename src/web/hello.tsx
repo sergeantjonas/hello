@@ -71,13 +71,19 @@ export function HelloPage() {
               <Button variant="outline" busy={isFetching} onClick={() => refetch()}>
                 {isFetching ? 'Checking…' : 'Check again'}
               </Button>
-              {isFetching ? null : isError ? (
+              {/* Hidden and not removed while a check runs, so the card keeps its size. */}
+              {isError ? (
                 // What is shown stays: it was true a moment ago.
-                <p role="alert" className="text-sm font-medium text-destructive">
+                <p
+                  role="alert"
+                  className={`text-sm font-medium text-destructive ${isFetching ? 'invisible' : ''}`}
+                >
                   The server did not answer this time.
                 </p>
               ) : (
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <p
+                  className={`flex items-center gap-2 text-sm text-muted-foreground ${isFetching ? 'invisible' : ''}`}
+                >
                   <span aria-hidden="true" className="size-2 rounded-full bg-success" />
                   Answering
                 </p>
@@ -86,7 +92,7 @@ export function HelloPage() {
           </>
         ) : failed ? (
           <div className="mt-4 flex flex-col items-start gap-4">
-            <p role="alert">
+            <p role="alert" key={errorUpdateCount}>
               <span className="font-medium text-destructive">The server did not answer.</span> It
               may be restarting. Trying again usually helps.
             </p>

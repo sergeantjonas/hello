@@ -45,6 +45,7 @@ test('shows an error when the API fails, and the data after a retry', async ({ p
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(running(page).getByText('Answering')).toBeVisible();
   await expect(page.getByRole('alert')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'What is running' })).toBeFocused();
 });
 
 test('keeps the data when checking again fails', async ({ page }) => {

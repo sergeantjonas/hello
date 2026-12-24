@@ -30,9 +30,6 @@ export async function start(app: FastifyInstance): Promise<void> {
       app.log.error('shutdown took too long, exiting');
       process.exit(1);
     }, SHUTDOWN_TIMEOUT_MS).unref();
-    // An answer that was already on its way at the signal keeps its connection
-    // open. This closes it as soon as that answer is complete.
-    setInterval(() => app.server.closeIdleConnections(), 100).unref();
     // Stops taking connections and waits for the requests still being answered.
     app.close().then(
       () => process.exit(0),
@@ -47,6 +44,11 @@ export async function start(app: FastifyInstance): Promise<void> {
   // this, a request in flight at the signal held the shutdown until the timeout.
   app.addHook('onSend', async (_request, reply) => {
     if (stopping) reply.header('connection', 'close');
+  });
+  // An answer whose headers had left before the signal still promised to keep
+  // the connection. This closes it once that answer has been written out.
+  app.addHook('onResponse', async (request) => {
+    if (stopping) request.raw.socket.destroySoon();
   });
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);

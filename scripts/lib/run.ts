@@ -26,7 +26,9 @@ export function read(
 
 export function needDocker(): void {
   if (read('docker', ['version', '--format', '{{.Server.Version}}'], 'show') === undefined) {
-    throw new CheckFailed('Docker does not answer. Start it and run the check again.');
+    throw new CheckFailed(
+      'Docker does not answer. Check that it is installed and started, and run the check again.',
+    );
   }
 }
 
