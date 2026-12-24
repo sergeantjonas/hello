@@ -1,6 +1,6 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { waitUntilLive } from '../lib/wait.ts';
 
 // A small server stands in for the site. It gives the next answer at every
@@ -9,6 +9,7 @@ import { waitUntilLive } from '../lib/wait.ts';
 // Too long to run out by accident. Each test shortens the time it is about.
 const TIMES = {
   betweenLooks: 5,
+  betweenSignsOfLife: 10_000,
   untilItAppears: 10_000,
   serverWatches: 10_000,
   untilTheLastLook: 10_000,
@@ -19,7 +20,10 @@ const COMMIT = 'c'.repeat(40);
 let server: Server | undefined;
 let visits: number;
 
-afterEach(() => server?.close());
+afterEach(() => {
+  server?.close();
+  vi.restoreAllMocks();
+});
 
 test('a version that appears and stays is live, whatever a single visit says', async () => {
   const started = performance.now();
@@ -54,6 +58,18 @@ test('a newer deploy counts as following it only after the time the server watch
   expect(await wait(5, [5, 5, 5, 5, 6], { serverWatches: 10 })).toBe(6);
   await expect(wait(5, [4, 5, 6])).rejects.toThrow(/deploy 6 replaced it.*may have broken/);
   await expect(wait(5, [4, 6])).rejects.toThrow(/deploy 6 is live, and 5 was never seen/);
+});
+
+test('the waiting says now and then what the site runs', async () => {
+  const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+  await expect(wait(5, ['away', 4, 6], { betweenSignsOfLife: 0 })).rejects.toThrow();
+  expect(log.mock.calls.join('\n')).toMatch(
+    /the site gives no good answer\n.*the site runs deploy 4/,
+  );
+
+  log.mockClear();
+  await expect(wait(5, ['away', 4, 6])).rejects.toThrow();
+  expect(log).not.toHaveBeenCalled();
 });
 
 test('the same number with another commit is not this deploy', async () => {
