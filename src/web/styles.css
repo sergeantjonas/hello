@@ -54,6 +54,5 @@
     background-color: var(--background);
     color: var(--foreground);
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
 }

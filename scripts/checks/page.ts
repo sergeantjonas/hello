@@ -4,6 +4,7 @@ import { builtNow, readProject } from '../lib/project.ts';
 import { CheckFailed, MB, needDocker, read, run } from '../lib/run.ts';
 
 const CGROUP = '/sys/fs/cgroup';
+const DEPLOY_NUMBER = 1;
 
 export async function page(): Promise<void> {
   needDocker();
@@ -30,7 +31,7 @@ export async function page(): Promise<void> {
   process.once('SIGINT', interrupted);
   process.once('SIGTERM', interrupted);
   try {
-    const settings = runArguments({ name, image: project.image, deployNumber: 1 });
+    const settings = runArguments({ name, image: project.image, deployNumber: DEPLOY_NUMBER });
     if (read('docker', ['run', '--detach', ...settings], 'show') === undefined) {
       throw new CheckFailed(`Could not start a container from ${project.image}.`);
     }
@@ -39,7 +40,11 @@ export async function page(): Promise<void> {
     if (!address) throw new CheckFailed(`Container ${name} published no port.`);
 
     try {
-      run('playwright', ['test'], { BASE_URL: `http://${address}` });
+      run('playwright', ['test'], {
+        BASE_URL: `http://${address}`,
+        EXPECTED_COMMIT: project.commit,
+        EXPECTED_DEPLOY_NUMBER: String(DEPLOY_NUMBER),
+      });
     } catch (error) {
       console.log('\nThe last lines the server logged:\n');
       run('docker', ['logs', '--tail', '40', name]);
@@ -60,8 +65,20 @@ export async function page(): Promise<void> {
 async function waitUntilHealthy(name: string): Promise<void> {
   const deadline = Date.now() + HEALTHY_WITHIN_SECONDS * 1000;
   while (Date.now() < deadline) {
-    const state = read('docker', ['inspect', '--format', '{{.State.Health.Status}}', name]);
-    if (state === 'healthy') return;
+    const state = read('docker', [
+      'inspect',
+      '--format',
+      '{{.State.Running}} {{.State.ExitCode}} {{.State.Health.Status}}',
+      name,
+    ]);
+    const [running, exitCode, health] = (state ?? '').split(' ');
+    if (health === 'healthy') return;
+    if (running === 'false') {
+      run('docker', ['logs', '--tail', '40', name]);
+      throw new CheckFailed(
+        `The server stopped while starting, with exit code ${exitCode}. Its last log lines are above.`,
+      );
+    }
     await sleep(250);
   }
   run('docker', ['logs', '--tail', '40', name]);

@@ -2,6 +2,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { type Hello, helloSchema } from '../contract/hello.ts';
 import { Button } from './components/ui/button.tsx';
+import { UnexpectedAnswer } from './platform/query-client.ts';
 
 export const helloQuery = queryOptions({
   queryKey: ['hello'],
@@ -10,7 +11,13 @@ export const helloQuery = queryOptions({
     if (!response.ok) throw new Error(`The server answered with ${response.status}.`);
     // Checked against the contract, so an answer of another shape fails here
     // and not somewhere in the middle of a render.
-    return helloSchema.parse(await response.json());
+    const answer = helloSchema.safeParse(await response.json());
+    if (!answer.success) {
+      // The page shows the same error as for an outage, so the cause goes here.
+      console.error('/api/hello does not answer as its contract says.', answer.error);
+      throw new UnexpectedAnswer();
+    }
+    return answer.data;
   },
 });
 
