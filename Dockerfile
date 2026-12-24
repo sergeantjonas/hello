@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # check=skip=InvalidDefaultArgInFrom
 
 # Built through `pnpm verify build`, which passes the Node version and the

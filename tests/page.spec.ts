@@ -4,6 +4,15 @@ import { helloSchema } from '../src/contract/hello.ts';
 
 const running = (page: Page) => page.getByRole('region', { name: 'What is running' });
 
+/** Counts the requests for a page, so a reload that is still loading counts too. */
+function countReloads(page: Page): () => number {
+  let count = 0;
+  page.on('request', (request) => {
+    if (request.isNavigationRequest()) count += 1;
+  });
+  return () => count;
+}
+
 const states = [
   {
     name: 'with the data',
@@ -18,6 +27,13 @@ const states = [
       await page.route('**/api/hello', (route) => route.fulfill({ status: 500 }));
       await page.goto('/');
       await expect(page.getByRole('alert')).toBeVisible();
+    },
+  },
+  {
+    name: 'on an address that leads nowhere',
+    open: async (page: Page) => {
+      await page.goto('/nothing-here');
+      await expect(page.getByRole('heading', { name: 'Nothing here' })).toBeVisible();
     },
   },
 ];
@@ -65,6 +81,62 @@ test('keeps the data when checking again fails', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('did not answer this time');
   await expect(running(page).locator('time')).toBeVisible();
   await expect(again).toBeFocused();
+});
+
+test('says in the console when the answer breaks the contract, and asks once', async ({ page }) => {
+  let broken = false;
+  let asked = 0;
+  await page.route('**/api/hello', (route) => {
+    if (!broken) return route.continue();
+    asked += 1;
+    return route.fulfill({ json: { unexpected: true } });
+  });
+  const logged = page.waitForEvent('console', (message) => message.text().includes('contract'));
+  // Not on the first load: a request that fails before React renders is asked
+  // again when the page appears, which would count as a second one.
+  await page.goto('/');
+  await expect(running(page).getByText('Answering')).toBeVisible();
+
+  broken = true;
+  await page.getByRole('button', { name: 'Check again' }).click();
+
+  await expect(page.getByRole('alert')).toBeVisible();
+  await logged;
+  expect(asked).toBe(1);
+});
+
+test('reloads once when a file from before a deploy is gone', async ({ page }) => {
+  await page.goto('/');
+  const missing = () => window.dispatchEvent(new Event('vite:preloadError'));
+
+  await Promise.all([page.waitForEvent('load'), page.evaluate(missing)]);
+  await expect(running(page).getByText('Answering')).toBeVisible();
+
+  const reloads = countReloads(page);
+  await page.evaluate(missing);
+  await page.waitForTimeout(500);
+  expect(reloads()).toBe(0);
+});
+
+test('does not reload for a missing file when the browser blocks storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'sessionStorage', {
+      get: () => {
+        throw new DOMException('Storage is blocked.', 'SecurityError');
+      },
+    });
+  });
+  const errors: Error[] = [];
+  page.on('pageerror', (error) => errors.push(error));
+  await page.goto('/');
+  await expect(running(page).getByText('Answering')).toBeVisible();
+
+  const reloads = countReloads(page);
+  await page.evaluate(() => window.dispatchEvent(new Event('vite:preloadError')));
+  await page.waitForTimeout(500);
+
+  expect(reloads()).toBe(0);
+  expect(errors).toEqual([]);
 });
 
 for (const state of states) {

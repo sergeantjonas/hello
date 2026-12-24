@@ -48,7 +48,7 @@ Apple chip.
 | `platform.jsonc` | name, address and audience of the project                                  |
 | `src/contract/`  | the shape of what the API answers, shared by server and page               |
 | `src/server/`    | the API. `platform/` is shared by all projects, the rest is this project's |
-| `src/web/`       | the page                                                                   |
+| `src/web/`       | the page. `platform/` is shared by all projects                            |
 | `tests/`         | API tests (`*.test.ts`) and page tests (`*.spec.ts`)                       |
 | `scripts/`       | the checks and the upload                                                  |
 | `.github/`       | the pipeline, which only calls the scripts                                 |

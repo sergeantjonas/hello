@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { builtNow, readProject } from '../lib/project.ts';
 import { CheckFailed, kB, MB, needDocker, read, run } from '../lib/run.ts';
+import { uploadName } from '../lib/upload.ts';
 
 export function build(): void {
   needDocker();
@@ -39,6 +40,8 @@ export function build(): void {
     );
   }
   printPageSize(project.image);
+  // A pull request never uploads. Asking here shows a fault before the merge.
+  if (process.env.CI) console.log(`Can be uploaded to ${uploadName(project)}`);
 }
 
 /** Prints what a first visit downloads, measured on the files inside the image. */
