@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance } from 'fastify';
+import { hideServerErrors } from './errors.ts';
 import platform, { type PlatformOptions } from './plugin.ts';
 
 export type ServerOptions = PlatformOptions & {
@@ -15,6 +16,9 @@ export function createServer(options: ServerOptions): FastifyInstance {
   const app = Fastify({
     logger: logger && { level: process.env.LOG_LEVEL || 'info', name: options.name },
   });
+  // Here and not in the plugin below, because a route keeps the error handler
+  // that was set when its own plugin loaded.
+  hideServerErrors(app);
   app.register(platform, platformOptions);
   return app;
 }
