@@ -1,6 +1,6 @@
-# Calls the project's own scripts and decides nothing itself: what is checked,
-# uploaded and deployed is in scripts/. Actions are pinned by commit, with the
-# version they had beside it.
+# The same in every project, so change it for all of them in the template of
+# @vyoh/create. It calls @vyoh/platform and decides nothing itself. Actions are
+# pinned by commit, with the version they had beside it.
 #
 # Nothing is cached: restoring pnpm's store or the browsers took as long as
 # the downloads it saved.
@@ -36,6 +36,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The contract is compared with the commit before this one.
+          fetch-depth: 2
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm verify
 
@@ -51,6 +53,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The contract is compared with the commit before this one.
+          fetch-depth: 2
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - run: pnpm verify
       - run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
@@ -63,8 +67,11 @@ jobs:
   # and a deploy that failed can be repeated alone.
   deploy:
     needs: main
+    # Off until the server knows the project. A variable of the repo on GitHub
+    # turns it on.
+    if: vars.DEPLOYS == 'on'
     runs-on: ubuntu-24.04
-    # The script gives up after 12 minutes, and has to be able to say why.
+    # The command gives up after 12 minutes, and has to be able to say why.
     timeout-minutes: 20
     permissions:
       contents: write # for the deploy branch

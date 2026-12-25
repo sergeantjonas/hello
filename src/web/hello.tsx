@@ -2,7 +2,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { type Hello, helloSchema } from '../contract/hello.ts';
 import { Button } from './components/ui/button.tsx';
-import { UnexpectedAnswer } from './platform/query-client.ts';
+import { UnexpectedAnswer } from './query-client.ts';
 
 export const helloQuery = queryOptions({
   queryKey: ['hello'],
