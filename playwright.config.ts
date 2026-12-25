@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env.BASE_URL;
 if (!baseURL) {
-  throw new Error('BASE_URL is not set. `pnpm verify page` starts the image and sets it.');
+  throw new Error('BASE_URL is not set. `pnpm verify build page` starts the image and sets it.');
 }
 
 export default defineConfig({

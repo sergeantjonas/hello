@@ -1,11 +1,4 @@
 {
-  "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "lib": ["es2024", "dom", "dom.iterable"],
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "jsx": "react-jsx",
-    "types": ["vite/client"]
-  },
+  "extends": "@vyoh/platform/tsconfig/web",
   "include": ["src/web", "src/contract"]
 }

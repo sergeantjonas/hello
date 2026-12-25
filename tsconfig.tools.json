@@ -1,11 +1,4 @@
 {
-  "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    // The page tests hand functions to the browser, so they need its types too.
-    "lib": ["es2024", "dom"],
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "types": ["node"]
-  },
-  "include": ["scripts", "tests/**/*.spec.ts", "vite.config.ts", "playwright.config.ts"]
+  "extends": "@vyoh/platform/tsconfig/tools",
+  "include": ["tests/**/*.spec.ts", "vite.config.ts", "playwright.config.ts"]
 }

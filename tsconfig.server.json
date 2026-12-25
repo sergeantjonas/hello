@@ -1,10 +1,4 @@
 {
-  "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "lib": ["es2024"],
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
-    "types": ["node"]
-  },
+  "extends": "@vyoh/platform/tsconfig/server",
   "include": ["src/server", "src/contract", "tests/**/*.test.ts", "vitest.config.ts"]
 }

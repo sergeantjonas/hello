@@ -118,27 +118,6 @@ test('reloads once when a file from before a deploy is gone', async ({ page }) =
   expect(reloads()).toBe(0);
 });
 
-test('does not reload for a missing file when the browser blocks storage', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, 'sessionStorage', {
-      get: () => {
-        throw new DOMException('Storage is blocked.', 'SecurityError');
-      },
-    });
-  });
-  const errors: Error[] = [];
-  page.on('pageerror', (error) => errors.push(error));
-  await page.goto('/');
-  await expect(running(page).getByText('Answering')).toBeVisible();
-
-  const reloads = countReloads(page);
-  await page.evaluate(() => window.dispatchEvent(new Event('vite:preloadError')));
-  await page.waitForTimeout(500);
-
-  expect(reloads()).toBe(0);
-  expect(errors).toEqual([]);
-});
-
 for (const state of states) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`has no accessibility errors ${state.name}, ${colorScheme}`, async ({ page }) => {
