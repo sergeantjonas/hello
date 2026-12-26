@@ -3,6 +3,8 @@ import { expect, type Page, test } from '@playwright/test';
 import { helloSchema } from '../src/contract/hello.ts';
 
 const running = (page: Page) => page.getByRole('region', { name: 'What is running' });
+const starts = (page: Page) =>
+  page.getByRole('region', { name: 'Last starts on the server' }).getByRole('listitem');
 
 /** Counts the requests for a page, so a reload that is still loading counts too. */
 function countReloads(page: Page): () => number {
@@ -19,6 +21,7 @@ const states = [
     open: async (page: Page) => {
       await page.goto('/');
       await expect(running(page).getByText('Answering')).toBeVisible();
+      await expect(starts(page).first()).toBeVisible();
     },
   },
   {
@@ -38,6 +41,13 @@ const states = [
   },
 ];
 
+// The server does not wait until it has noted its start, and the page asks once.
+test.beforeAll(async ({ request }) => {
+  await expect
+    .poll(async () => (await (await request.get('/api/starts')).json()).starts)
+    .not.toEqual([]);
+});
+
 test('shows what the API answers', async ({ page, request }) => {
   const hello = helloSchema.parse(await (await request.get('/api/hello')).json());
 
@@ -46,6 +56,12 @@ test('shows what the API answers', async ({ page, request }) => {
   await expect(running(page).getByText(hello.name, { exact: true })).toBeVisible();
   await expect(running(page).getByText(hello.commit.slice(0, 12))).toBeVisible();
   await expect(running(page).locator('time')).toHaveAttribute('datetime', hello.startedAt);
+});
+
+test('shows the start of this server, from the database', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(starts(page).first()).toContainText('deploy 1,');
 });
 
 test('shows an error when the API fails, and the data after a retry', async ({ page }) => {

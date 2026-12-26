@@ -6,6 +6,7 @@ import {
   Link,
 } from '@tanstack/react-router';
 import { HelloPage, helloQuery } from './hello.tsx';
+import { startsQuery } from './starts.tsx';
 
 const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   notFoundComponent: NotFound,
@@ -18,6 +19,7 @@ const helloRoute = createRoute({
   // Not awaited: the page shows its own waiting and error states.
   loader: ({ context }) => {
     void context.queryClient.prefetchQuery(helloQuery);
+    void context.queryClient.prefetchQuery(startsQuery);
   },
   component: HelloPage,
 });
