@@ -18,6 +18,9 @@ pnpm format             # fixes formatting and what the linter can fix
 pnpm platform contract  # writes contract.json, after a change to a route that others use
 ```
 
+`pnpm dev` gives the server a free port, so two projects can run at once. The page
+of the second one is then on the next port, which Vite prints.
+
 `pnpm verify` stops at the first check that fails. A name runs one check alone,
 such as `pnpm verify api`. The checks are:
 
