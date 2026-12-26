@@ -2,7 +2,9 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { type Hello, helloSchema } from '../contract/hello.ts';
 import { Button } from './components/ui/button.tsx';
+import { dateTime, shortCommit } from './format.ts';
 import { UnexpectedAnswer } from './query-client.ts';
+import { LastStarts } from './starts.tsx';
 
 export const helloQuery = queryOptions({
   queryKey: ['hello'],
@@ -20,8 +22,6 @@ export const helloQuery = queryOptions({
     return answer.data;
   },
 });
-
-const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 export function HelloPage() {
   const { data, isError, isFetching, errorUpdateCount, refetch } = useQuery(helloQuery);
@@ -111,11 +111,8 @@ export function HelloPage() {
           <p className="mt-4 text-muted-foreground">Asking the server…</p>
         )}
       </section>
+
+      <LastStarts />
     </main>
   );
-}
-
-/** Twelve characters of the hash, and whatever follows it, such as `-dirty`. */
-function shortCommit(commit: string): string {
-  return commit.replace(/^([0-9a-f]{12})[0-9a-f]*/, '$1');
 }

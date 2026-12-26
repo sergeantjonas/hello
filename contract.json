@@ -51,6 +51,42 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "the database does not answer"
+                      ]
+                    },
+                    "commit": {
+                      "type": "string"
+                    },
+                    "deployNumber": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "commit",
+                    "deployNumber"
+                  ]
+                }
+              }
+            }
           }
         }
       }

@@ -1,8 +1,9 @@
 # hello
 
-The first project on the vyoh platform: one page, one API route and the checks
-they have to pass. It is live at [hello.vyoh.gg](https://hello.vyoh.gg). A new
-project starts out the same, from the template in `@vyoh/create`.
+The first project on the vyoh platform: one page, two API routes, a small
+database, and the checks they have to pass. It is live at
+[hello.vyoh.gg](https://hello.vyoh.gg). A new project starts out much the same,
+from the template in `@vyoh/create`.
 
 For own use, without support. It has no licence.
 
@@ -16,6 +17,7 @@ pnpm dev                # the page on http://localhost:5173, the API behind it
 pnpm verify             # the checks a change has to pass
 pnpm format             # fixes formatting and what the linter can fix
 pnpm platform contract  # writes contract.json, after a change to a route that others use
+pnpm db:generate        # writes a migration, after a change to a table
 ```
 
 `pnpm dev` gives the server a free port, so two projects can run at once. The page
@@ -33,6 +35,25 @@ such as `pnpm verify api`. The checks are:
    size in Chromium
 
 The last one fetches both browsers the first time, about 170 MB.
+
+Between `contract` and `api` comes `migrations`: the migrations make the tables
+that the code names, and the version from before can work after each of them.
+
+## The database
+
+It is Postgres, in Docker on this machine. `pnpm dev` starts it and runs the
+migrations that wait. Its data stays until `pnpm platform database reset`. The
+tests have databases of their own.
+
+To change a table, change `src/server/db/schema.ts`, run `pnpm db:generate`, and
+commit the folder that this writes. `pnpm dev` runs it the next time it starts.
+While a migration runs on the server, the version from before still answers. So
+removing, renaming or requiring a column takes two merges. The README of
+`@vyoh/platform` says how, under "Migrations".
+
+It has one table, `starts`, with a row for every start on the server. `hello` does
+not need it. It is there so that every deploy of `hello` goes through the steps for
+a database, and every night makes a backup of one.
 
 ## The pipeline
 
