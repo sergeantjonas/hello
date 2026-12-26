@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@vyoh/server':
-        specifier: 0.1.1
-        version: 0.1.1(fastify@5.12.10)
+        specifier: 0.2.0
+        version: 0.2.0(fastify@5.12.10)
       fastify:
         specifier: 5.12.10
         version: 5.12.10
@@ -49,8 +49,8 @@ importers:
         specifier: 6.4.0
         version: 6.4.0(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@vyoh/platform':
-        specifier: 0.1.1
-        version: 0.1.1(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.1.1(fastify@5.12.10))(typescript@7.1.2)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
+        specifier: 0.2.0
+        version: 0.2.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.2.0(fastify@5.12.10))(typescript@7.1.2)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
@@ -666,21 +666,28 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@vyoh/platform@0.1.1':
-    resolution: {integrity: sha512-O8qZ1k/nZEbCepzyzbE6LoPm0/cBJAdeOdV/VsphNM4D7zbZgn0COMwYw/u6yMP1aCXkIT1dhtLyGXf3dO7yiw==}
+  '@vyoh/platform@0.2.0':
+    resolution: {integrity: sha512-xMSO/4f/M9Ry2mrTqXoJajQ2L7Z7483djdFtDvtctGjAElxBHOO9VHUhtIaSUb15FN1iOJvuhIoP08MssJbmpQ==}
     hasBin: true
     peerDependencies:
       '@biomejs/biome': ^2.6.12
       '@playwright/test': ^1.66.1
-      '@vyoh/server': 0.1.1
+      '@vyoh/server': 0.2.0
       typescript: ^7.1.2
       vite: ^8.4.5
       vitest: ^5.1.2
 
-  '@vyoh/server@0.1.1':
-    resolution: {integrity: sha512-PKlVX1nU1D5ICkei1acejPN5InvCFsu4imhG3CqPvS9kQ6g8x5oS3eDwexd8OpUWlOmdZDg6KLSL/ElnxwFasw==}
+  '@vyoh/server@0.2.0':
+    resolution: {integrity: sha512-vsPXbHZz2v7ovTtBPF0HGv8G93Sm31NLUBIeuEvoFBc5pB+YDGsyVPYdzDUzptyqpiQ8ec3N8Nj7yH1jlMnAtQ==}
     peerDependencies:
+      drizzle-orm: 1.0.0-rc.6
       fastify: ^5.12.10
+      pg: ^8.23.1
+    peerDependenciesMeta:
+      drizzle-orm:
+        optional: true
+      pg:
+        optional: true
 
   abstract-logging@2.0.1:
     resolution: {integrity: sha512-2BjRTZxTPvheOvGbBslFSYOUkr+SjPtOnrLP33f+VIWLzezQpZcqVg7ja3L4dBXmzzgwT+a029jRx5PCi3JuiA==}
@@ -1808,13 +1815,13 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@vyoh/platform@0.1.1(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.1.1(fastify@5.12.10))(typescript@7.1.2)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))':
+  '@vyoh/platform@0.2.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.2.0(fastify@5.12.10))(typescript@7.1.2)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))':
     dependencies:
       '@biomejs/biome': 2.6.12
       '@fastify/swagger': 9.10.0
       '@oasdiff/oasdiff': 1.46.0
       '@playwright/test': 1.66.1
-      '@vyoh/server': 0.1.1(fastify@5.12.10)
+      '@vyoh/server': 0.2.0(fastify@5.12.10)
       jsonc-parser: 3.3.1
       typescript: 7.1.2
       vite: 8.4.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
@@ -1823,7 +1830,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vyoh/server@0.1.1(fastify@5.12.10)':
+  '@vyoh/server@0.2.0(fastify@5.12.10)':
     dependencies:
       '@fastify/static': 11.0.0
       '@standard-schema/spec': 1.1.0
