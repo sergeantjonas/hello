@@ -37,7 +37,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
-    "@vyoh/platform": "0.2.1",
+    "@vyoh/platform": "0.3.0",
     "class-variance-authority": "0.7.1",
     "drizzle-kit": "1.0.0-rc.6",
     "react": "19.3.1",
@@ -48,7 +48,7 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@vyoh/server": "0.2.1",
+    "@vyoh/server": "0.3.0",
     "drizzle-orm": "1.0.0-rc.6",
     "fastify": "5.12.10",
     "pg": "8.23.1",
