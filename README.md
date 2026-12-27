@@ -92,3 +92,5 @@ how to release the hold.
 The server is `@vyoh/server`: it answers `/health` with the commit and the
 deploy number, and serves the built page. The checks, the image and the deploy
 are `@vyoh/platform`.
+
+A line to try the check.
