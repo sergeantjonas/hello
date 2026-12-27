@@ -5,11 +5,11 @@
   "description": "An empty project, ready to become something.",
   "license": "UNLICENSED",
   "type": "module",
-  "packageManager": "pnpm@11.29.1+sha512.c13adfdbf6ba9addb9714ca4dc9538819d49c16ed3f142ff1d509c259df825378f6884aa6c673b0c67ded5d08e7ca5e052393a4d638f72ef3981472989836c73",
+  "packageManager": "pnpm@12.30.0+sha512.a77d874c2d3622d4e852421af867fa7ef109383c24bf9616310218e8937d62c520d6aa1c20bd74c5b102d90fb0d0e5d3aefabab765aa5ec95376aee5cba0216c",
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "26.15.1",
+      "version": "26.15.0",
       "onFail": "download"
     }
   },
