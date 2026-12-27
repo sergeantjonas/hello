@@ -1,9 +1,7 @@
 {
   "format": 1,
-  "commit": "201e37358bf82a0e3ce5b69f30c9d74fd2e9ee09",
-  "digest": "sha256:34617481f10b9b53b9a23faecf62b53081f03447d78763f386a7615d2b262cac",
-  "deployNumber": 16,
-  "hold": {
-    "since": "2026-12-27T12:40:45.968Z"
-  }
+  "commit": "dc51cf3d30085dbe13bbaaa765d18670891e56d4",
+  "digest": "sha256:ac0438dad3c03dd234e7fac2738ec96f762b3ba3daf36366dcee53a6645826e1",
+  "deployNumber": 17,
+  "hold": null
 }
