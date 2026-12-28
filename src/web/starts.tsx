@@ -1,20 +1,11 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import { type Starts, startsSchema } from '../contract/starts.ts';
+import { ask } from '@vyoh/server/page';
+import { startsSchema } from '../contract/starts.ts';
 import { dateTime, shortCommit } from './format.ts';
-import { UnexpectedAnswer } from './query-client.ts';
 
 export const startsQuery = queryOptions({
   queryKey: ['starts'],
-  queryFn: async ({ signal }): Promise<Starts> => {
-    const response = await fetch('/api/starts', { signal });
-    if (!response.ok) throw new Error(`The server answered with ${response.status}.`);
-    const answer = startsSchema.safeParse(await response.json());
-    if (!answer.success) {
-      console.error('/api/starts does not answer as its contract says.', answer.error);
-      throw new UnexpectedAnswer();
-    }
-    return answer.data;
-  },
+  queryFn: ({ signal }) => ask('/api/starts', startsSchema, { signal }),
 });
 
 /** The last starts, from the database. */
