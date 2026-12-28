@@ -1,12 +1,9 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
-import { ask } from '@vyoh/server/page';
+import { useQuery } from '@tanstack/react-query';
+import { from } from '@vyoh/server/query';
 import { startsSchema } from '../contract/starts.ts';
 import { dateTime, shortCommit } from './format.ts';
 
-export const startsQuery = queryOptions({
-  queryKey: ['starts'],
-  queryFn: ({ signal }) => ask('/api/starts', startsSchema, { signal }),
-});
+export const startsQuery = from('/api/starts', startsSchema);
 
 /** The last starts, from the database. */
 export function LastStarts() {
