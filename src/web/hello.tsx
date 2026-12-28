@@ -3,7 +3,7 @@ import { from } from '@vyoh/server/query';
 import { Button } from '@vyoh/ui/button';
 import { useRef } from 'react';
 import { helloSchema } from '../contract/hello.ts';
-import { dateTime, shortCommit } from './format.ts';
+import { moment, shortCommit } from './format.ts';
 import { LastStarts } from './starts.tsx';
 
 // Checks the answer against the contract, so one of another shape fails here and not
@@ -58,7 +58,7 @@ export function HelloPage() {
               </dd>
               <dt className="text-muted-foreground">Started</dt>
               <dd>
-                <time dateTime={data.startedAt}>{dateTime.format(new Date(data.startedAt))}</time>
+                <time dateTime={data.startedAt}>{moment(data.startedAt)}</time>
               </dd>
             </dl>
             <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">

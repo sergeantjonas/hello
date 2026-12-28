@@ -34,6 +34,8 @@ What is unusual here. The README has the commands and the layout.
   their errors say whether asking again can help.
 - **A mutation names what it makes old:** `meta: { changes: ['/api/books'] }`. That is the
   address and all below it. An answer is otherwise good for a minute.
+- **Dates come from `@vyoh/server/dates`,** and not from `Intl`, which writes others in
+  Safari. A moment has a zone (`z.iso.datetime()`), and a day has none (`z.iso.date()`).
 - **A `GET` never changes anything.** The server refuses a change from a page of another
   site, and a link on any site can send a `GET`.
 - **Refuse a request with `Refusal`** from `@vyoh/server`. Its text and its list are for
