@@ -1,7 +1,7 @@
-export const dateTime = new Intl.DateTimeFormat(undefined, {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
+import { dates, en, zoneOfVisitor } from '@vyoh/server/dates';
+
+/** In the zone of the visitor. */
+export const { moment } = dates(zoneOfVisitor(), en);
 
 /** Twelve characters of the hash, and whatever follows it, such as `-dirty`. */
 export function shortCommit(commit: string): string {

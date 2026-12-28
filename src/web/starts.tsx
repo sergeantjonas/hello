@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { from } from '@vyoh/server/query';
 import { startsSchema } from '../contract/starts.ts';
-import { dateTime, shortCommit } from './format.ts';
+import { moment, shortCommit } from './format.ts';
 
 export const startsQuery = from('/api/starts', startsSchema);
 
@@ -21,7 +21,7 @@ export function LastStarts() {
         <ol className="mt-4 flex min-h-42 flex-col gap-3">
           {data.starts.map((start) => (
             <li key={start.startedAt} className="flex flex-wrap justify-between gap-x-6 gap-y-1">
-              <time dateTime={start.startedAt}>{dateTime.format(new Date(start.startedAt))}</time>
+              <time dateTime={start.startedAt}>{moment(start.startedAt)}</time>
               <span className="text-muted-foreground">
                 deploy {start.deployNumber},{' '}
                 <span className="font-mono text-[0.9375rem]" title={start.commit}>
