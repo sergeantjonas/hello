@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
+import { checkLook } from '@vyoh/ui/test';
 import { helloSchema } from '../src/contract/hello.ts';
 
 const running = (page: Page) => page.getByRole('region', { name: 'What is running' });
@@ -99,7 +100,7 @@ test('keeps the data when checking again fails', async ({ page }) => {
   await expect(again).toBeFocused();
 });
 
-test('says in the console when the answer breaks the contract, and asks once', async ({ page }) => {
+test('tells when the answer breaks the contract, and asks once', async ({ page }) => {
   let broken = false;
   let asked = 0;
   await page.route('**/api/hello', (route) => {
@@ -108,6 +109,7 @@ test('says in the console when the answer breaks the contract, and asks once', a
     return route.fulfill({ json: { unexpected: true } });
   });
   const logged = page.waitForEvent('console', (message) => message.text().includes('contract'));
+  const reported = page.waitForRequest('**/api/page-errors');
   // Not on the first load: a request that fails before React renders is asked
   // again when the page appears, which would count as a second one.
   await page.goto('/');
@@ -118,6 +120,7 @@ test('says in the console when the answer breaks the contract, and asks once', a
 
   await expect(page.getByRole('alert')).toBeVisible();
   await logged;
+  await reported;
   expect(asked).toBe(1);
 });
 
@@ -132,6 +135,11 @@ test('reloads once when a file from before a deploy is gone', async ({ page }) =
   await page.evaluate(missing);
   await page.waitForTimeout(500);
   expect(reloads()).toBe(0);
+});
+
+test('has a look that everyone can read', async ({ page }) => {
+  await page.goto('/');
+  expect(await checkLook(page)).toEqual([]);
 });
 
 for (const state of states) {
