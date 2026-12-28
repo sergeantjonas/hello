@@ -1,17 +1,14 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
-import { ask } from '@vyoh/server/page';
+import { useQuery } from '@tanstack/react-query';
+import { from } from '@vyoh/server/query';
 import { Button } from '@vyoh/ui/button';
 import { useRef } from 'react';
 import { helloSchema } from '../contract/hello.ts';
 import { dateTime, shortCommit } from './format.ts';
 import { LastStarts } from './starts.tsx';
 
-export const helloQuery = queryOptions({
-  queryKey: ['hello'],
-  // Checks the answer against the contract, so one of another shape fails here and not
-  // somewhere in the middle of a render.
-  queryFn: ({ signal }) => ask('/api/hello', helloSchema, { signal }),
-});
+// Checks the answer against the contract, so one of another shape fails here and not
+// somewhere in the middle of a render.
+export const helloQuery = from('/api/hello', helloSchema);
 
 export function HelloPage() {
   const { data, isError, isFetching, errorUpdateCount, refetch } = useQuery(helloQuery);

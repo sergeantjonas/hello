@@ -28,9 +28,14 @@ What is unusual here. The README has the commands and the layout.
   another project: `pnpm platform contract take <account>/<repo>`. Take it over
   again when `pnpm verify` says that the other project changed.
 - **`src/contract` uses `zod/mini`,** because the page loads it too.
-- **The page asks the server with `ask()`** from `@vyoh/server/page`, and never with
-  `fetch`. It checks the answer against the contract, and its errors say whether
-  asking again can help.
+- **The page reads with `useQuery(from('/api/…', schema))`,** from `@vyoh/server/query`,
+  and changes something with `ask()` from `@vyoh/server/page` in a mutation. Never use
+  `fetch`, and write no key by hand. Both check the answer against the contract, and
+  their errors say whether asking again can help.
+- **A mutation names what it makes old:** `meta: { changes: ['/api/books'] }`. That is the
+  address and all below it. An answer is otherwise good for a minute.
+- **A `GET` never changes anything.** The server refuses a change from a page of another
+  site, and a link on any site can send a `GET`.
 - **Refuse a request with `Refusal`** from `@vyoh/server`. Its text and its list are for
   the visitor. `ask()` gives both to the page, so a form can show each message beside
   its field.
