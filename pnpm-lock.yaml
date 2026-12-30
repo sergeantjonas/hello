@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@vyoh/server':
-        specifier: 0.14.0
-        version: 0.14.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1)
+        specifier: 0.15.0
+        version: 0.15.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1)
       drizzle-orm:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7)
@@ -235,11 +235,11 @@ importers:
         specifier: 6.4.0
         version: 6.4.0(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@vyoh/platform':
-        specifier: 0.14.0
-        version: 0.14.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.14.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
+        specifier: 0.15.0
+        version: 0.15.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.15.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
       '@vyoh/ui':
-        specifier: 0.14.0
-        version: 0.14.0(@playwright/test@1.66.1)(react@19.3.1)(tailwindcss@4.3.5)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: 0.15.0
+        version: 0.15.0(@playwright/test@1.66.1)(react@19.3.1)(tailwindcss@4.3.5)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       drizzle-kit:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))
@@ -870,19 +870,19 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@vyoh/platform@0.14.0':
-    resolution: {integrity: sha512-fFsU2i6nmPtPmq9GTj9xbwq4oN2vWJ9J4EkKu/REwHbLPSJSy3yjLoh/gRCL5YTe+yU/NtoZPy0M2C3KV/r7/Q==}
+  '@vyoh/platform@0.15.0':
+    resolution: {integrity: sha512-Xo6CdXkCsZO/yeh34AzmQXmsfTe9BbumAiP/yPd99CpU3R09wXUykRgprkruYBp9WENETxTPW1EYhpZllJv0hg==}
     hasBin: true
     peerDependencies:
       '@biomejs/biome': ^2.6.12
       '@playwright/test': ^1.66.1
-      '@vyoh/server': 0.14.0
+      '@vyoh/server': 0.15.0
       typescript: ^7.1.2
       vite: ^8.4.5
       vitest: ^5.1.2
 
-  '@vyoh/server@0.14.0':
-    resolution: {integrity: sha512-ZleXsJIh1Tmc6k9FbcoQYMxeX37tDDRJGxMMOWdImfeg6d4lp35qybW8vEUXoTkb0jziq82kOaodQtnx7z29Rg==}
+  '@vyoh/server@0.15.0':
+    resolution: {integrity: sha512-5rH9RbTDVTisopzAyvDO/udnyNJPhB/L4Evj1THGAu2c5+h7kOst5IcloJYUgPNI5rgPqUn1yCu1+9FDZdW3xw==}
     peerDependencies:
       '@tanstack/react-query': ^5.108.9
       drizzle-orm: 1.0.0-rc.6
@@ -896,8 +896,8 @@ packages:
       pg:
         optional: true
 
-  '@vyoh/ui@0.14.0':
-    resolution: {integrity: sha512-2+d67CP1pA0vwMcI7RsgY7N/ZaU/+hoPuaXS8S6QtgLLABWcxb25sS8VigPyhK/DOtRGt6Di7xDdQ4T4vaKcpw==}
+  '@vyoh/ui@0.15.0':
+    resolution: {integrity: sha512-SDWMCin79KyW3BZQDsv4oYp6U6h/TKIQXpDSEtsHWzpgXZsNjs3gv4rs3W6RXh8r1kqB3CSAPOXElxMA8iqvvA==}
     peerDependencies:
       '@playwright/test': ^1.66.1
       react: ^19.3.1
@@ -2287,13 +2287,13 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@vyoh/platform@0.14.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.14.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))':
+  '@vyoh/platform@0.15.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.15.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))':
     dependencies:
       '@biomejs/biome': 2.6.12
       '@fastify/swagger': 9.10.0
       '@oasdiff/oasdiff': 1.46.0
       '@playwright/test': 1.66.1
-      '@vyoh/server': 0.14.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1)
+      '@vyoh/server': 0.15.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1)
       json-schema-to-typescript: 17.0.2
       jsonc-parser: 3.3.1
       typescript: 7.1.2
@@ -2303,7 +2303,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vyoh/server@0.14.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1)':
+  '@vyoh/server@0.15.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(drizzle-orm@1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(fastify@5.12.10)(pg@8.23.1)':
     dependencies:
       '@fastify/static': 11.0.0
       '@standard-schema/spec': 1.1.0
@@ -2314,7 +2314,7 @@ snapshots:
       drizzle-orm: 1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7)
       pg: 8.23.1
 
-  '@vyoh/ui@0.14.0(@playwright/test@1.66.1)(react@19.3.1)(tailwindcss@4.3.5)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
+  '@vyoh/ui@0.15.0(@playwright/test@1.66.1)(react@19.3.1)(tailwindcss@4.3.5)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@standard-schema/spec': 1.1.0
     optionalDependencies:
