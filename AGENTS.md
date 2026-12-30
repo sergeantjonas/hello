@@ -47,6 +47,9 @@ What is unusual here. The README has the commands and the layout.
   its field.
 - **Errors in the page end in the log of the server,** as `an error in the page`. An
   error that your own code catches is only there when it calls `report()`.
+- **A tab that stays open hears of a new version** through `onNewVersion` in
+  `src/web/main.tsx`, which shows a message with a button. The words are the project's own.
+  It does nothing in `pnpm dev`. Put a `Messages` in each dialog too, as its last child.
 - **A form is `useForm(schema, …)` from `@vyoh/ui/form`,** with the schema of the contract
   and the `mutateAsync` of a mutation. Before someone leaves with something that is not
   sent, the page asks. The README of `@vyoh/ui` has the code, under "A form".

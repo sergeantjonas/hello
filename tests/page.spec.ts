@@ -151,6 +151,42 @@ test('reloads once when a file from before a deploy is gone', async ({ page }) =
   expect(reloads()).toBe(0);
 });
 
+test('tells when there is a new version, and leaves the reload to the visitor', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const { setTimeout } = window;
+    // It waits for 75 seconds, because a deploy can go back in its first one.
+    const sooner = (run: () => void, ms = 0) => setTimeout(run, ms === 75_000 ? 100 : ms);
+    Object.assign(window, { setTimeout: sooner });
+  });
+  let isNew = false;
+  await page.route(/\/(api\/hello|health)$/, async (route) => {
+    const response = await route.fetch();
+    const headers = response.headers();
+    if (isNew) headers['server-timing'] = 'page;desc="another"';
+    await route.fulfill({ response, headers });
+  });
+  await page.goto('/');
+  await expect(running(page).getByText('Answering')).toBeVisible();
+  // Its answer has the real version, and would call the message off when it came late.
+  await expect(starts(page).first()).toBeVisible();
+  const message = page.getByRole('listitem').filter({ hasText: 'There is a new version.' });
+  await expect(message).toBeHidden();
+
+  isNew = true;
+  const reloads = countReloads(page);
+  await page.getByRole('button', { name: 'Check again' }).click();
+  await expect(message).toBeVisible();
+  expect(reloads()).toBe(0);
+
+  isNew = false;
+  await message.getByRole('button', { name: 'Reload' }).click();
+  await expect(running(page).getByText('Answering')).toBeVisible();
+  expect(reloads()).toBe(1);
+  await expect(message).toBeHidden();
+});
+
 test('has a look that everyone can read', async ({ page }) => {
   await page.goto('/');
   expect(await checkLook(page)).toEqual([]);
